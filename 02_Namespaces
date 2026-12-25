@@ -1,0 +1,28 @@
+FOODIE CLUSTER
+    |
+    +---- dev namespace
+    |       +--- frontend
+    |       +--- auth
+    |       +--- cart
+    |
+    +---- sit namespace
+    |       +--- frontend
+    |       +--- auth
+    |       +--- cart
+    |
+    +---- prod namespace
+            +--- frontend
+            +--- auth
+            +--- cart
+            +--- order
+
+
+kubectl create namespace dev
+kubectl create namespace sit
+kubectl create namespace prod
+
+kubectl get namespaces
+
+kubectl apply -f nginx-pod.yaml -n dev
+kubectl get pods -n dev   //Particular namespace
+kubectl get pods -A       //All namespaces
