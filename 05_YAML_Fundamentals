@@ -1,0 +1,59 @@
+apiVersion:
+kind:
+metadata:
+spec:
+
+
+Field	Purpose
+apiVersion:  	Identifies the Kubernetes API version
+kind:        	Identifies resource type
+metadata:    	Contains resource name, labels and annotations
+spec:        	Defines desired configuration
+
+
+ex:
+apiVersion: v1
+kind: Pod
+
+metadata:
+  name: foodie-auth-pod
+  namespace: dev
+
+  labels:
+    app: foodie-auth
+    environment: dev
+
+spec:
+  containers:
+    - name: foodie-auth
+      image: nginx:1.27
+      ports:
+        - containerPort: 80
+
+
+1. Indentation
+YAML uses spaces to represent hierarchy. Incorrect indentation can cause parsing errors.
+
+2. Key-value pairs
+name: foodie-auth
+
+3. Lists
+containers:
+  - name: auth
+  - name: sidecar
+
+4. Nested objects
+metadata:
+  labels:
+    app: foodie
+
+5. Comments
+# This is a Kubernetes Pod
+kind: Pod
+
+
+
+
+Dry Run:
+  kubectl apply --dry-run=client -f pod.yaml
+  kubectl apply --dry-run=server -f pod.yaml     //API Server Validation
