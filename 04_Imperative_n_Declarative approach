@@ -1,0 +1,50 @@
+A. Imperative approach
+
+What?
+You tell Kubernetes exactly which action to perform using commands.
+
+Example:
+        kubectl run nginx --image=nginx
+
+
+This directly requests a replica count change.
+
+Why?
+- Quick operations.
+- Testing.
+- Debugging.
+- Temporary changes.
+
+When?
+For quick operational tasks and troubleshooting.
+
+
+
+B. Declarative approach
+
+What?
+You define the desired state in a YAML manifest and apply it.
+
+ex:
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: foodie-auth
+
+spec:
+  replicas: 3
+
+  selector:
+    matchLabels:
+      app: foodie-auth
+
+  template:
+    metadata:
+      labels:
+        app: foodie-auth
+
+    spec:
+      containers:
+        - name: auth
+          image: nginx:1.27
