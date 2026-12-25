@@ -1,0 +1,49 @@
+A ReplicaSet is a Kubernetes workload controller that ensures a specified number of matching Pods are running.
+
+Why do we need it?
+Imagine your Foodie Auth Service handles 500 users.
+
+You want three Auth Pods running instead of one.
+
+
+             ReplicaSet
+             Replicas: 3
+                 |
+       +---------+---------+
+       |         |         |
+       v         v         v
+     Pod 1     Pod 2     Pod 3
+
+
+
+apiVersion: apps/v1
+kind: ReplicaSet
+
+metadata:
+  name: foodie-auth-rs
+
+spec:
+  replicas: 3
+
+  selector:
+    matchLabels:
+      app: foodie-auth
+
+  template:
+    metadata:
+      labels:
+        app: foodie-auth
+
+    spec:
+      containers:
+        - name: auth
+          image: nginx:1.27
+          ports:
+            - containerPort: 80
+
+
+
+kubectl get replicasets
+kubectl get pods
+
+kubectl scale replicaset foodie-auth-rs --replicas=5     //Scale replicaset
