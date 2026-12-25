@@ -1,0 +1,98 @@
+What is a Deployment?
+    A Deployment is a Kubernetes resource used to manage stateless application workloads.
+
+It manages:
+- ReplicaSets.
+- Pod replicas.
+- Rolling updates.
+- Rollbacks.
+- Deployment revisions.
+- Desired application state.
+
+
+Why do we need Deployments?
+Imagine you deploy Foodie Auth with three Pods.
+
+You need:
+- Three replicas at all times.
+- Automatic replacement of failed Pods.
+- New application versions.
+- Rollback if deployment fails.
+- Controlled scaling.
+A Deployment provides these capabilities through its controller and the ReplicaSets it manages.
+
+
+        Deployment
+             |
+             v
+         ReplicaSet
+             |
+      +------+------+ 
+      |      |      |
+      v      v      v
+    Pod 1  Pod 2  Pod 3
+
+
+
+Note:  A Deployment does not directly manage Pods in the same way a ReplicaSet does. It manages ReplicaSets, which manage Pods.
+
+
+
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: foodie-auth
+
+spec:
+  replicas: 3
+
+  selector:
+    matchLabels:
+      app: foodie-auth
+
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1               //Maximum extra Pods during rolling update
+      maxUnavailable: 0         //Maximum unavailable Pods during rolling update
+
+  template:
+    metadata:
+      labels:
+        app: foodie-auth
+
+    spec:
+      containers:
+        - name: auth
+          image: nginx:1.27
+
+          ports:
+            - containerPort: 80
+
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+
+
+kubectl get deployments
+kubectl get replicasets
+kubectl get pods
+
+
+kubectl scale deployment foodie-auth --replicas=5
+kubectl scale deployment foodie-auth --replicas=2
+
+kubectl set image deployment/foodie-auth auth=nginx:1.28   //To update img-name
+
+kubectl rollout status deployment/foodie-auth
+kubectl rollout history deployment/foodie-auth
+
+Rollback:
+    kubectl rollout undo deployment/foodie-auth
+    kubectl rollout undo deployment/foodie-auth --to-revision=1           //To a particular revison
