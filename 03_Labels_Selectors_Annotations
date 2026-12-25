@@ -1,0 +1,55 @@
+Labels:
+
+What?
+Labels are key-value pairs attached to Kubernetes objects.
+
+Why?
+To categorize, organize and identify resources.
+
+metadata:
+  labels:
+    app: foodie
+    environment: production
+    component: auth
+
+
+kubectl get pods -l app=foodie
+kubectl get pods -l environment!=dev
+
+
+
+
+selector:
+  app: foodie-auth
+
+
+The Service uses this selector to identify matching Pods as its backends.
+
+What is the difference between labels and selectors?
+- Labels attach metadata to objects.
+- Selectors query or match objects based on their labels.
+
+
+
+
+Annotations are key-value metadata attached to Kubernetes objects.
+
+Why?
+To store additional information that can be consumed by tools, automation and integrations.
+
+When?
+When you need metadata that isn't primarily intended for resource selection.
+
+
+metadata:
+  name: foodie-auth
+
+  annotations:
+    owner: devops-team
+    contact: platform-team
+    description: Foodie authentication service
+
+
+metadata:
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
