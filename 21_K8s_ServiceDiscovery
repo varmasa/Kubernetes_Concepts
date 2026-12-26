@@ -1,0 +1,30 @@
+Imagine your Foodie Cart Service needs to call the Auth Service.
+
+You could use:
+http://10.0.1.10:8081
+
+But Pod IPs change. Instead, Kubernetes provides an internal DNS system.
+
+
+What is CoreDNS?
+CoreDNS is the DNS server commonly deployed inside Kubernetes clusters.
+It resolves Kubernetes Service names into their network addresses.
+
+Why do we need it?
+So applications can communicate using service names instead of hardcoded IP addresses.
+
+When do we use it?
+Whenever one application needs to discover another Kubernetes Service.
+
+DNS naming convention
+A Service can be accessed using:
+<service-name>.<namespace>.svc.cluster.local
+
+Example:
+auth-service.default.svc.cluster.local
+
+If both Services are in the same namespace, you can normally use the short name:
+http://auth-service:8081
+
+If they are in different namespaces:
+http://auth-service.backend.svc.cluster.local:8081
