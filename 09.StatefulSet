@@ -1,0 +1,140 @@
+What?
+A StatefulSet is a Kubernetes workload resource used to manage stateful applications that need stable identities and/or persistent storage.
+
+Why do we need StatefulSet?
+Consider a distributed database cluster.
+
+Unlike stateless applications, stateful applications may depend on:
+- Stable Pod identities.
+- Persistent storage.
+- Stable network identities.
+- Ordered deployment and termination.
+
+
+ex:
+  StatefulSet: database
+
+    |
+    +--- database-0
+    |       |
+    |       +--- PVC-0
+    |
+    +--- database-1
+    |       |
+    |       +--- PVC-1
+    |
+    +--- database-2
+            |
+            +--- PVC-2
+
+If database-1 is recreated, its stable identity is retained.
+Its associated persistent storage can also be retained and reattached according to the storage configuration.
+
+
+Note: Statefulset requries Headless service
+
+ex:
+
+apiVersion: apps/v1
+kind: StatefulSet
+
+metadata:
+  name: foodie-db
+
+spec:
+  serviceName: foodie-db
+  replicas: 3
+
+  selector:
+    matchLabels:
+      app: foodie-db
+
+  template:
+    metadata:
+      labels:
+        app: foodie-db
+
+    spec:
+      containers:
+        - name: database
+          image: postgres:16
+
+          ports:
+            - containerPort: 5432
+
+          volumeMounts:
+            - name: db-storage
+              mountPath: /var/lib/postgresql/data
+
+  volumeClaimTemplates:
+    - metadata:
+        name: db-storage
+
+      spec:
+        accessModes:
+          - ReadWriteOnce
+
+        resources:
+          requests:
+            storage: 5Gi
+
+
+
+Feature	Explanation
+
+Stable identity	          Predictable Pod names
+Stable network identity	  DNS through Headless Service
+Persistent storage	      PVCs associated with Pods
+Ordered creation	        Ordered Pod creation by default
+Ordered deletion	        Ordered termination by default
+Scaling	                  Adds or removes StatefulSet Pods
+
+
+When to use StatefulSet?
+Examples:
+- Apache Kafka.
+- ZooKeeper.
+- Distributed databases.
+- Elasticsearch clusters.
+- Stateful database workloads.
+
+
+
+
+volumeClaimTemplates:
+  - metadata:
+      name: data
+
+This tells Kubernetes to create a separate PVC for each StatefulSet Pod.
+
+Kubernetes automatically generates these PVC names:
+    data-database-0
+    data-database-1
+    data-database-2
+
+
+Now suppose database-1 crashes.
+
+Step 1: Kubernetes detects the failure
+The StatefulSet controller detects that the expected Pod database-1 is unavailable.
+
+
+Step 2: Replacement Pod is created
+The StatefulSet controller creates another Pod with the same identity:
+database-1
+Notice that it does not create database-3.
+StatefulSet maintains predictable ordinal identities.
+
+
+Step 3: Kubernetes identifies the existing PVC
+The StatefulSet controller uses the existing PVC associated with database-1:
+data-database-1
+It does not create a new PVC if the existing claim is still present.
+
+
+Step 4: Volume gets attached and mounted
+The Kubernetes storage components arrange for the volume backing data-database-1 to be attached to the node running the replacement Pod and mounted into its container.
+
+
+Step 5: PostgreSQL starts
+PostgreSQL accesses its existing database files from the same persistent volume.
