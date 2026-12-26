@@ -1,0 +1,112 @@
+Suppose your Foodie application has these APIs:
+/api/auth/**
+/api/cart/**
+/api/orders/**
+
+
+You could expose each microservice through a separate LoadBalancer Service.
+
+But that can mean multiple external load balancers, extra cost and more complicated routing.
+
+Solution: Ingress.
+
+What is Ingress?
+  Ingress is a Kubernetes API resource that defines rules for routing external HTTP/HTTPS traffic to Services inside the cluster.
+
+Why do we need it?
+- One public entry point for multiple applications.
+- Host-based routing.
+- Path-based routing.
+- HTTPS/TLS termination.
+- Centralized HTTP routing rules.
+
+When do we use it?
+  When multiple web applications or microservices need to be exposed through HTTP/HTTPS.
+
+Important: Ingress vs Ingress Controller
+These are not the same.
+  
+Ingress	Ingress                   Controller
+Kubernetes API resource	          Actual implementation
+Contains routing rules	          Watches and implements those rules
+Describes desired routing	        Configures load balancer or proxy
+Cannot route traffic by itself	  Handles the traffic
+
+Real-time example: Creating an Ingress YAML without installing a compatible Ingress Controller does not automatically make your application accessible.
+Ingress YAML example
+For this example, assume you have installed the AWS Load Balancer Controller in EKS and configured its IAM permissions and subnet discovery.
+
+ex:
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: foodie-ingress
+  namespace: default
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+spec:
+  ingressClassName: alb
+  rules:
+    - host: foodie.example.com
+      http:
+        paths:
+          - path: /api/auth
+            pathType: Prefix
+            backend:
+              service:
+                name: auth-service
+                port:
+                  number: 8081
+
+          - path: /api/cart
+            pathType: Prefix
+            backend:
+              service:
+                name: cart-service
+                port:
+                  number: 8082
+
+          - path: /api/orders
+            pathType: Prefix
+            backend:
+              service:
+                name: order-service
+                port:
+                  number: 8083
+
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: foodie-frontend
+                port:
+                  number: 80
+
+
+Flow:
+    https://foodie.example.com/api/auth/login
+
+The flow is:
+  1. DNS resolves the Foodie hostname.
+  2. The browser connects to the ALB.
+  3. ALB evaluates its listener rules.
+  4. The matching path routes to the Auth target group.
+  5. Traffic reaches a healthy Auth Pod.
+  6. The Auth application processes the request.
+
+
+
+Feature	              NodePort	                     LoadBalancer	                Ingress
+Main purpose	        Expose Service on node port	   Cloud load balancer	        HTTP/HTTPS routing
+Layer	                L4	                           Usually L4                   provider-dependent	L7
+Host routing	        No	                           Not normally	                Yes
+Path routing	        No	                           Not normally	                Yes
+TLS handling	        Not built in	                 Depends on LB configuration	Supported through controller
+Typical EKS usage	    Testing	                       NLB / other LB use cases	    ALB for web apps
+
+Remember:
+- NodePort exposes a Service on node addresses.
+- LoadBalancer requests a cloud load balancer for a Service.
+- Ingress defines HTTP/HTTPS routing rules.
+- An Ingress Controller implements those rules.
