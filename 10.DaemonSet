@@ -1,0 +1,59 @@
+What is DaemonSet?
+A DaemonSet ensures that a Pod runs on each eligible node, according to its scheduling rules.
+
+Why do we need it?
+Imagine your EKS cluster has 10 worker nodes.
+You want to collect logs from every node.
+Instead of manually deploying 10 logging agents, you create a DaemonSet.
+
+ex:
+EKS CLUSTER
+Node 1       Node 2       Node 3
+  |            |            |
+  v            v            v
+Fluent Bit   Fluent Bit   Fluent Bit
+  Pod          Pod          Pod
+
+Examples:
+- Fluent Bit logging agents.
+- Node-level monitoring agents.
+- Security agents.
+
+
+ex:
+
+apiVersion: apps/v1
+kind: DaemonSet
+
+metadata:
+  name: foodie-monitoring-agent
+
+spec:
+  selector:
+    matchLabels:
+      app: monitoring-agent
+
+  template:
+    metadata:
+      labels:
+        app: monitoring-agent
+
+    spec:
+      containers:
+        - name: agent
+          image: fluent/fluent-bit:3.2
+
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "100Mi"
+
+
+
+Deployment vs DaemonSet
+
+Deployment	                            DaemonSet
+Manages a desired number of replicas	  Manages Pods on eligible nodes
+Pods can be scheduled across nodes	    Node coverage is the goal
+Used for application workloads	        Used for node-level agents
+Example: Auth API	                      Example: Fluent Bit
