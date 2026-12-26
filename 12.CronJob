@@ -1,0 +1,55 @@
+What is CronJob?
+A CronJob creates Jobs on a recurring schedule.
+
+What?
+A scheduled workload controller.
+    
+Why?
+Some tasks must execute repeatedly without someone manually triggering them.
+
+When?
+- Daily cleanup.
+- Hourly reports.
+- Scheduled backups.
+- Periodic database maintenance.
+- Data synchronization.
+
+
+apiVersion: batch/v1
+kind: CronJob
+
+metadata:
+  name: foodie-cleanup
+
+spec:
+  schedule: "0 2 * * *"
+
+  concurrencyPolicy: Forbid
+
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 2
+
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+
+          containers:
+            - name: cleanup
+              image: busybox:1.36
+
+              command:
+                - sh
+                - -c
+                - echo "Cleaning old temporary files"
+
+
+Field	Purpose
+schedule	                  Cron schedule
+concurrencyPolicy	          Controls overlapping Jobs
+Forbid	                    Skips a new run if previous Job is still running
+Allow	                      Allows concurrent Jobs
+Replace	                    Replaces an existing running Job
+successfulJobsHistoryLimit	Number of successful Jobs retained
+failedJobsHistoryLimit	    Number of failed Jobs retained
