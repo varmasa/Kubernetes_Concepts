@@ -1,0 +1,87 @@
+What is CNI?
+  CNI stands for Container Network Interface.
+  It is a specification for connecting containers to a network. Kubernetes uses a CNI plugin to configure Pod networking.
+
+
+Why do we need CNI?
+
+When Kubernetes creates a Pod, that Pod needs:
+- A network interface.
+- An IP address.
+- Network connectivity.
+- Routing to other Pods and networks.
+The CNI plugin helps provide this connectivity.
+
+
+When do we use it?
+  Whenever Kubernetes creates Pods that require network connectivity.
+
+CNI	            Typical use
+Amazon VPC CNI	AWS EKS
+
+
+How does it work?
+1. EKS worker nodes run in an AWS VPC.
+2. The VPC CNI manages network interfaces and IP addresses for Pods.
+3. Pods receive VPC-routable IP addresses in the common VPC CNI configuration.
+4. Pod traffic can communicate with other VPC resources according to routing and security rules.
+
+
+
+Imagine the Foodie application has four services.
+
+By default, depending on the cluster networking setup, Pods may be able to communicate broadly with other Pods.
+
+But should the Frontend Pod directly access the PostgreSQL database?
+
+Probably not.
+
+Should Cart be allowed to communicate with Auth?
+
+Yes, if that is part of the application design.
+
+Solution: NetworkPolicy.
+What is NetworkPolicy?
+NetworkPolicy is a Kubernetes resource used to define rules controlling network traffic to and/or from selected Pods.
+
+Why do we need it?
+- Restrict unnecessary communication.
+- Reduce attack surface.
+- Apply microservice-level network segmentation.
+- Support least-privilege network access.
+
+When do we use it?
+
+In production clusters where services should communicate only with explicitly permitted workloads.
+
+
+
+ex: NetworkPolicy
+Allow only Pods labelled app: foodie-order to access Pods labelled app: foodie-db on TCP port 5432.
+
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-order-to-db
+spec:
+  podSelector:
+    matchLabels:
+      app: foodie-db
+
+  policyTypes:
+    - Ingress
+
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: foodie-order
+      ports:
+        - protocol: TCP
+          port: 5432
+
+
+- podSelector identifies the destination Pods.
+- policyTypes: Ingress says the policy governs incoming traffic.
+- from identifies allowed source Pods.
+- port identifies the allowed destination port.
