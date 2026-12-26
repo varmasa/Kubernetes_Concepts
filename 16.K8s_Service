@@ -17,3 +17,58 @@ If you hardcode one IP:
 
 Solution: Kubernetes Service.
 A Service provides a stable virtual IP and DNS name for a group of matching Pods.
+
+
+Why do we need Services?
+- Stable endpoint even when Pods are recreated.
+- Load distribution across eligible Pods.
+- Service discovery using DNS.
+- Communication between microservices.
+
+When do we use Services?
+  Whenever one workload needs a stable network endpoint for another workload.
+
+
+DP.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: foodie-auth
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: foodie-auth
+  template:
+    metadata:
+      labels:
+        app: foodie-auth
+    spec:
+      containers:
+        - name: auth
+          image: saivarma5557/foodie-auth-service:1.0.1
+          ports:
+            - containerPort: 8081
+
+
+Service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: auth-service
+spec:
+  type: ClusterIP
+  selector:
+    app: foodie-auth
+  ports:
+    - protocol: TCP
+      port: 8081
+      targetPort: 8081
+
+
+Field	          Meaning
+port	          Port exposed by the Service
+targetPort	    Port on the selected Pod
+selector	      Identifies Pods that receive traffic
+
+Example: Frontend calls http://auth-service:8081/api/auth/login. Kubernetes routes the connection to an eligible Auth Pod.
