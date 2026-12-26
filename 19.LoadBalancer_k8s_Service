@@ -1,0 +1,24 @@
+What? Requests a load balancer from the underlying cloud provider.
+
+Why? To expose an application externally or internally through a managed cloud load balancer.
+
+When?
+- Public application exposure.
+- Internal load balancing for private applications.
+- TCP/UDP services requiring a cloud load balancer.
+
+ex:
+apiVersion: v1
+kind: Service
+metadata:
+  name: foodie-frontend
+spec:
+  type: LoadBalancer
+  selector:
+    app: foodie-frontend
+  ports:
+    - port: 80
+      targetPort: 80
+
+
+In EKS, the AWS cloud integration or AWS Load Balancer Controller can provision the appropriate load balancer, depending on your cluster configuration and annotations.
