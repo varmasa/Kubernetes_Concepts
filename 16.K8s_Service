@@ -72,3 +72,18 @@ targetPort	    Port on the selected Pod
 selector	      Identifies Pods that receive traffic
 
 Example: Frontend calls http://auth-service:8081/api/auth/login. Kubernetes routes the connection to an eligible Auth Pod.
+
+
+Types of services:
+  
+1. ClusterIP
+Internal cluster communication. Not directly exposed to the internet.
+
+2. NodePort
+Exposes a Service on a port of each eligible node.
+
+3. LoadBalancer
+Requests an external or internal load balancer through the cloud integration.
+
+4. Headless Service
+No virtual ClusterIP; DNS can return individual Pod addresses.
