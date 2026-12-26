@@ -1,0 +1,23 @@
+What? Default Service type. Exposes an application inside the cluster.
+
+Why? Microservices should communicate internally without exposing every service to the public internet.
+
+When? Foodie Auth, Cart and Order Services.
+
+
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: cart-service
+spec:
+  type: ClusterIP
+  selector:
+    app: foodie-cart
+  ports:
+    - port: 8082
+      targetPort: 8082
+
+
+Now another Pod can call:
+http://cart-service:8082
