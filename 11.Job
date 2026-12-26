@@ -1,0 +1,60 @@
+what?
+A Job is a Kubernetes workload resource that creates Pods to perform a task and ensures the configured number of successful completions is achieved.
+
+Why do we need Jobs?
+Imagine your Foodie application needs a database migration before a release.
+
+The migration should:
+1. Start.
+2. Execute SQL migration.
+3. Exit successfully.
+4. Be recorded as completed.
+You don't want a long-running application Pod for a one-time task.
+
+A Job is designed for this type of work.
+
+
+
+ex:
+
+apiVersion: batch/v1
+kind: Job
+
+metadata:
+  name: foodie-migration
+
+spec:
+  completions: 1
+  parallelism: 1
+
+  template:
+    metadata:
+      labels:
+        app: foodie-migration
+
+    spec:
+      restartPolicy: Never
+
+
+Real-time examples
+- Database migration.
+- Backup operation.
+- Data processing.
+- Report generation.
+- Batch file processing.
+      containers:
+        - name: migration
+          image: busybox:1.36
+
+          command:
+            - sh
+            - -c
+            - echo "Running database migration" && sleep 10
+
+
+Job	                              Deployment
+
+Task-oriented	                    Long-running application
+Runs to completion	              Maintains desired replicas
+Usually terminates successfully	  Usually keeps Pods running
+Example: Migration	              Example: Auth API
