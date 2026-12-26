@@ -1,0 +1,20 @@
+Task	          Command
+List Pods	            kubectl get pods
+List Deployments	    kubectl get deployments
+List ReplicaSets	    kubectl get rs
+List StatefulSets	    kubectl get sts
+List DaemonSets	      kubectl get ds
+List Jobs	            kubectl get jobs
+List CronJobs	        kubectl get cronjobs
+Describe Deployment   kubectl describe deployment NAME
+Scale Deployment	    kubectl scale deployment NAME --replicas=3
+Update image	        kubectl set image deployment/NAME CONTAINER=IMAGE
+Check rollout	        kubectl rollout status deployment/NAME
+View history	        kubectl rollout history deployment/NAME
+Rollback	            kubectl rollout undo deployment/NAME
+Restart Deployment	  kubectl rollout restart deployment/NAME
+Pause rollout	        kubectl rollout pause deployment/NAME
+Resume rollout	      kubectl rollout resume deployment/NAME
+View logs	            kubectl logs POD
+Previous logs        	kubectl logs POD --previous
+Delete resource	      kubectl delete -f FILE.yaml
