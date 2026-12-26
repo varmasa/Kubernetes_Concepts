@@ -1,0 +1,39 @@
+ALB
+What? Application Load Balancer works at Layer 7.
+
+Why?
+- HTTP/HTTPS routing.
+- Host-based routing.
+- Path-based routing.
+- TLS termination.
+- Web application traffic management.
+When?
+
+For applications such as Foodie, where requests need routing based on URL paths.
+
+Example:
+foodie.example.com/api/auth   -> Auth
+foodie.example.com/api/cart   -> Cart
+foodie.example.com/api/orders -> Order
+foodie.example.com/           -> Frontend
+
+
+NLB
+What? Network Load Balancer operates at Layer 4.
+
+Why?
+- High-performance network traffic handling.
+- TCP/UDP/TLS traffic.
+- Static IP and certain network-level use cases.
+- Non-HTTP workloads.
+When?
+
+When you need network-level load balancing rather than HTTP path-based routing.
+Comparison
+Feature	            ALB	            NLB
+OSI layer	          7	              4
+Traffic	            HTTP/HTTPS	    TCP/UDP/TLS
+Path routing	      Yes	            No
+Host routing	      Yes	            No
+Common              EKS integration	Ingress	LoadBalancer Service
+Typical workload	  Web applications Network services
