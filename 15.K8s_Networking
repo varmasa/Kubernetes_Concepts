@@ -1,0 +1,35 @@
+1. Pod IP:
+Every Pod receives its own IP address from the cluster's Pod network.
+
+Why do we need Pod IPs?
+They allow network communication between Pods.
+
+
+2. Pod-to-Pod communication:
+Kubernetes networking is designed so that Pods can communicate with other Pods using their IP addresses, even when those Pods are on different worker nodes, assuming the cluster network 
+permits the traffic.
+
+
+3. Container-to-container communication inside a Pod:
+Containers within the same Pod share the same network namespace.
+That means:
+- They share the same Pod IP.
+- They can communicate through localhost.
+- They share the same port space, so they must not bind the same port.
+
+Example:
+A Foodie Auth Pod contains:
+- Spring Boot application container – port 8081.
+- Logging sidecar – port 9000.
+The logging sidecar can communicate with the application using localhost:8081.
+
+Important: localhost works between containers in the same Pod, not between different Pods.
+
+
+4. Kubernetes networking rules:
+Remember these fundamental principles
+1. Each Pod has its own IP.
+2. Containers inside the same Pod share the network namespace.
+3. Pods can communicate across nodes through the cluster network.
+4. Services provide stable networking endpoints for changing Pods.
+5. Network policies can restrict communication when supported and enforced by the CNI.
