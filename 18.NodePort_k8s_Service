@@ -1,0 +1,27 @@
+NodePort
+What? Exposes a Service on a port on each node's IP address.
+The default NodePort range is 30000–32767.
+
+Why? It provides a simple way to access a Service from outside the cluster without creating a cloud load balancer.
+
+When?
+- Learning Kubernetes.
+- Local or test environments.
+- Some special networking setups.
+
+
+ex:
+apiVersion: v1
+kind: Service
+metadata:
+  name: foodie-frontend
+spec:
+  type: NodePort
+  selector:
+    app: foodie-frontend
+  ports:
+    - port: 80
+      targetPort: 80
+      nodePort: 30080
+
+Access it from: http://<NODE-IP>:30080
