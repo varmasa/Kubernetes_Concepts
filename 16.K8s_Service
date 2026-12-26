@@ -1,0 +1,19 @@
+Problem without a Service
+
+Suppose your Foodie Auth Deployment has three replicas:
+Pod	IP
+Auth Pod 1	10.0.1.10
+Auth Pod 2	10.0.1.11
+Auth Pod 3	10.0.2.10
+Your frontend needs to call the Auth Service.
+
+
+Which Pod IP should it use?
+
+If you hardcode one IP:
+- That Pod might be deleted.
+- A replacement gets a new IP.
+- Traffic might not be distributed across replicas.
+
+Solution: Kubernetes Service.
+A Service provides a stable virtual IP and DNS name for a group of matching Pods.
