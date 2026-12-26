@@ -1,0 +1,140 @@
+1. Recreate strategy:
+
+What?
+Kubernetes terminates the old Pods before creating the new Pods.
+
+Why?
+Sometimes two application versions cannot run simultaneously because of compatibility requirements.
+
+When?
+- Development environments.
+- Applications that cannot support multiple versions running together.
+- Maintenance deployments where downtime is acceptable.
+Disadvantage: Application downtime occurs during replacement.
+
+ex:
+  strategy:
+    type: Recreate
+
+Old version: 3 Pods
+       |
+       v
+Delete 3 old Pods
+       |
+       v
+New version: 3 Pods
+
+
+
+2. Rolling Update:
+
+What?
+Kubernetes gradually replaces old Pods with new Pods.
+
+Why?
+To release application updates gradually while keeping sufficient replicas available with zero downtime.
+
+When?
+- Standard production deployments.
+- Microservices.
+- Stateless applications.
+- CI/CD pipelines.
+
+
+ex:
+  strategy:
+    type: RollingUpdate
+
+    rollingUpdate:
+      maxSurge: 1                     //One additional pod with desired count
+      maxUnavailable: 0               //ensures zero downtime
+
+Lifecycle:
+
+Initial:
+V1  V1  V1
+
+During update:
+V1  V1  V2  V1
+
+Further:
+V1  V2  V2
+
+Final:
+V2  V2  V2
+
+
+
+3. Blue Green DP Strategy:
+
+What?
+You maintain two application environments:
+- Blue: Current production version.
+- Green: New application version.
+
+Once Green is validated, traffic is switched from Blue to Green.
+
+Why?
+- Controlled releases.
+- Quick traffic switching.
+- Easier recovery to the previous environment.
+
+When?
+- High-value production applications.
+- Applications requiring extensive pre-production validation.
+- Releases where parallel environments are affordable.
+
+ex:
+                Load Balancer
+                      |
+                Current traffic
+                      |
+               BLUE ENVIRONMENT
+                 Version 1.0
+
+               GREEN ENVIRONMENT
+                 Version 1.1
+                 (Testing)
+
+Important: Kubernetes Deployment does not automatically implement a complete blue-green release. You typically use Services, traffic-routing tools or a progressive delivery controller.
+
+
+
+
+4. Canary deployment strategy:
+
+What?
+Release a new version to a small percentage of traffic first.
+
+Why?
+To reduce the risk of introducing bugs to all users.
+
+When?
+- Production releases.
+- Critical microservices.
+- Applications where gradual validation is important.
+Canary traffic splitting generally requires an Ingress, gateway or progressive delivery solution capable of routing traffic by weight.
+
+
+
+                  Users
+                    |
+               Load Balancer
+                    |
+           +--------+--------+
+           |                 |
+        90% traffic       10% traffic
+           |                 |
+        Stable V1         Canary V2
+
+
+
+
+Deployment strategy comparison
+    
+    Strategy	  Downtime	                    Traffic approach	        Use case
+    
+    Recreate	  Yes	                          Old replaced by new	      Simple applications
+    Rolling	    Usually avoidable	            Gradual Pod replacement	  Standard production
+    Blue-Green	Avoidable with proper routing	Switch environments	      Controlled release
+    Canary	    Avoidable with proper routing	Gradual traffic exposure	Risk reduction
